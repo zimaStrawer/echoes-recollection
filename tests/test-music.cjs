@@ -186,10 +186,21 @@ async function run(engine, file) {
         assert((await spectrum()).hz < 400);
       }
     }
+    await p.evaluate(() => {
+      const track = audio.score.current;
+      window.playingAsset = track.media ?? track.source.buffer;
+    });
     await p.keyboard.press("Space", { delay: 250 });
     await hit("Escape");
     await measure("scene-4");
     assert(await p.evaluate(() => audio.score.current.offset > 2));
+    assert(
+      await p.evaluate(() => {
+        const track = audio.score.current;
+        return window.playingAsset === (track.media ?? track.source.buffer);
+      }),
+      "Esc should reuse the existing track",
+    );
 
     assert.deepEqual(errors, []);
     console.log("PASS", engine.name(), file);

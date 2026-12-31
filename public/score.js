@@ -82,11 +82,11 @@ class Score {
       return null;
     });
   }
-  preload(index, resume = false) {
+  preload(index) {
     const file = musicFiles[index];
     // A server may return 200 for a Range request and silently ignore seeks.
-    // Decode only when a precise start (silent lead-in or Esc) requires it.
-    const decode = this.bufferThemes || (!this.canSeek && (file.start > 0 || resume));
+    // Decode when we must skip a silent lead-in.
+    const decode = this.bufferThemes || (!this.canSeek && file.start > 0);
     if (this.cache?.index === index && !this.cache.media?.error && (!decode || this.cache.buffer))
       return this.cache;
     this.discard(this.cache);
@@ -105,13 +105,16 @@ class Score {
     this.cache = { index, media };
     return this.cache;
   }
-  discard(track) {
+  discard(track, keepMedia = false) {
     if (!track) return;
+    clearTimeout(track.stopTimer);
     if (track.media) {
-      track.media.ontimeupdate = null;
       track.media.pause();
-      track.media.removeAttribute("src");
-      track.media.load();
+      if (!keepMedia) {
+        track.media.ontimeupdate = null;
+        track.media.removeAttribute("src");
+        track.media.load();
+      }
     } else if (track.source) {
       track.source.stop();
     }
@@ -136,9 +139,6 @@ class Score {
     // A short visit to a slow-loading scene can end while the cue is
     // still audible. Continue the same loop in that case.
     if (previous?.key === key) return;
-    if (cue && previous?.kind === "scene") {
-      this.resumeAt = { index: previous.index, time: this.position(previous) };
-    }
     const file = cue ? interlude : musicFiles[index];
     const c = this.c;
     const track = {
@@ -151,10 +151,22 @@ class Score {
     this.pending = track;
     track.gain.gain.value = 0;
     try {
-      const asset = cue ? { buffer: (this.loop ??= this.getLoop()) } : this.preload(index, resume);
-      if (!cue) this.cache = null;
+      const saved = !cue && resume && this.resumeAt?.index === index ? this.resumeAt : null;
       track.start = cue ? 0 : file.start;
-      track.offset = !cue && resume && this.resumeAt?.index === index ? this.resumeAt.time : track.start;
+      track.offset = saved ? saved.time : track.start;
+      let asset;
+      if (cue) {
+        asset = { buffer: (this.loop ??= this.getLoop()) };
+      } else if (saved) {
+        asset = saved.asset;
+        // Esc can beat the fade timer. Detach the old graph before reusing
+        // this element, and keep the already preloaded next scene intact.
+        if (asset.media) this.discard(asset, true);
+        this.resumeAt = null;
+      } else {
+        asset = this.preload(index);
+        this.cache = null;
+      }
       if (asset.buffer) {
         const buffer = await asset.buffer;
         if (token !== this.serial) return;
@@ -171,11 +183,11 @@ class Score {
       } else {
         const { media } = asset;
         track.media = media;
-        track.source = c.createMediaElementSource(media);
+        track.source = asset.source ?? c.createMediaElementSource(media);
         track.tone = new SceneTone(c, index, this.output);
         track.source.connect(track.gain).connect(track.tone.filter);
         track.end = file.end;
-        if (track.offset > 0) media.currentTime = track.offset;
+        if (!saved && track.offset > 0) media.currentTime = track.offset;
         // play() stays in the input handler. Keep the cue going until
         // the browser really starts rendering the new soundtrack.
         await media.play();
@@ -199,6 +211,18 @@ class Score {
     level.setValueAtTime(0, t);
     level.linearRampToValueAtTime(file.level * (lift ? (index === 3 ? 2.35 : 1.85) : 1), t + attack);
     if (lift) level.setTargetAtTime(file.level, t + length - track.offset, index === 3 ? 10 : 2.6);
+    // Retain only the last scene while the montage is visible. This avoids
+    // fetching and decoding a full song again just to cancel a switch.
+    if (cue && previous?.kind === "scene") {
+      this.resumeAt = {
+        index: previous.index,
+        time: this.position(previous),
+        asset: previous.media ? previous : { buffer: previous.source.buffer },
+      };
+    } else if (!cue && this.resumeAt) {
+      if (this.resumeAt.asset.media) this.discard(this.resumeAt.asset);
+      this.resumeAt = null;
+    }
     this.current = track;
     if (previous) {
       const fade = cue ? 0.055 : 0.07;
@@ -207,7 +231,10 @@ class Score {
       g.cancelScheduledValues(t);
       g.setValueAtTime(value, t);
       g.linearRampToValueAtTime(0, t + fade);
-      setTimeout(() => this.discard(previous), fade * 1000 + 15);
+      previous.stopTimer = setTimeout(
+        () => this.discard(previous, this.resumeAt?.asset === previous),
+        fade * 1000 + 15,
+      );
     }
   }
 }
