@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#161511">
+  <meta name="description" content="长按空格，在怀表、四叠半、海岸、星空与雨港之间，听见五段不同的回响。">
+  <link rel="preload" href="assets/voyage.png" as="image" fetchpriority="high">
+  <link rel="preload" href="audio/Electron.mp3" as="fetch" crossorigin="anonymous">
+  <title>回响集 · Echoes</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="motion.css">
+  <script defer src="watch.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="score.js"></script>
+  <script defer src="audio.js"></script>
+  <script defer src="rooms.js"></script>
+  <script defer src="sea.js"></script>
+  <script defer src="receiver.js"></script>
+  <script defer src="harbor.js"></script>
+  <script defer src="reel.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body class="switching waiting" data-scene="0" data-entered="false">
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<filter id="violet" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.02 0.14 0.36 0.57 1"/><feFuncG type="table" tableValues="0.01 0.06 0.14 0.27 0.94"/><feFuncB type="table" tableValues="0.05 0.22 0.53 0.74 0.49"/></feComponentTransfer></filter><filter id="rose" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.04 0.32 0.90 0.99 1"/><feFuncG type="table" tableValues="0.025 0.09 0.29 0.55 0.94"/><feFuncB type="table" tableValues="0.06 0.22 0.43 0.61 0.79"/></feComponentTransfer></filter><filter id="sky" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.015 0.05 0.16 0.34 0.91"/><feFuncG type="table" tableValues="0.05 0.18 0.39 0.64 0.96"/><feFuncB type="table" tableValues="0.10 0.31 0.53 0.8 0.92"/></feComponentTransfer></filter>
+    <symbol id="mark" viewBox="0 0 50 44">
+      <g fill="none" stroke="currentColor" stroke-width="2.1">
+        <ellipse cx="16" cy="22" rx="12.6" ry="18.4" transform="rotate(26 16 22)"/>
+        <ellipse cx="25" cy="22" rx="12.6" ry="18.4" transform="rotate(26 25 22)"/>
+        <ellipse cx="34" cy="22" rx="12.6" ry="18.4" transform="rotate(26 34 22)"/>
+      </g>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 30 24"><path d="M3 12H26M18 4l8 8-8 8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="M5 5L19 19M19 5L5 19"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M9 3V9H3m12-6v6h6m0 6h-6v6M3 15h6v6"/></symbol>
+    <symbol id="rewind" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6M12 7v6l3 2"/></symbol>
+    <symbol id="touch" viewBox="0 0 24 24"><path d="M9 12V5a1.6 1.6 0 0 1 3.2 0v5c2 0 7.8 1 7.8 4v2l-2 6H9l-5-8q0-3 5 0zM4 7a6.5 6.5 0 0 1 13 0"/></symbol>
+    <symbol id="wave" viewBox="0 0 24 24"><path d="M3 9q3-4 9 0t9 0M3 14q3-4 9 0t9 0M3 19q3-4 9 0t9 0"/></symbol>
+  </defs></svg>
+  <div hidden aria-hidden="true">
+    <img id="mast" alt="" src="assets/mast.png">
+    <img id="flight" alt="" src="assets/flight.webp">
+    <img id="bike" alt="" src="assets/bike.webp">
+    <img id="shell" alt="" src="assets/shell.webp">
+    <img id="beach" alt="" src="assets/beach.webp">
+    <img id="infinite" alt="" src="assets/infinite.webp">
+    <img id="light" alt="" src="assets/light.webp">
+    <img id="lantern" alt="" src="assets/lantern.webp">
+    <img id="seals" alt="" src="assets/seals.webp">
+  </div>
+  <main id="stage" aria-label="回响集互动展览">
+    <section class="world" id="voyage" hidden inert aria-label="奥伯拉丁的回归">
+      <img class="back" id="deck" alt="月光照过空甲板，舷灯和船舵之间是一枚怀表" draggable="false" src="assets/voyage.png">
+      <div id="memory" aria-hidden="true">
+      <img class="back" id="boat" hidden alt="" src="assets/boat.png">
+      <img class="back" id="lock" hidden alt="" src="assets/lock.png">
+      <img class="back" id="lamp" hidden alt="" src="assets/lamp.png">
+      </div>
+      <div class="shade"></div>
+      <div id="watch" tabindex="0" role="slider" aria-label="转动怀表回溯甲板上的一夜" aria-valuemin="0" aria-valuemax="59"></div>
+    </section>
+    <section class="world" id="room" aria-label="四叠半神话大系" hidden>
+      <div id="roomFrame">
+        <img class="back" alt="京都的一间四叠半，灯绳下的三扇拉门通往不同的选择" draggable="false" src="assets/room.webp">
+        <div id="doors"></div><canvas id="flock" aria-hidden="true"></canvas>
+      </div>
+      <div class="shade"></div>
+      <div id="path" aria-live="polite"></div>
+    </section>
+    <section class="world" id="tide" aria-label="海洋之歌" hidden>
+      <img class="back" alt="爱尔兰海岸的暮色里，两只海豹在巨石前浮出水面" draggable="false" src="assets/tide.webp">
+      <div class="shade"></div>
+      <canvas id="water" role="button" aria-label="点按海面，或按回车键激起涟漪" tabindex="0"></canvas>
+    </section>
+    <section class="world" id="camp" aria-label="星际拓荒" hidden inert>
+      <img class="back" src="assets/space.webp" alt="篝火边的收音机与天线，夜空中悬着风暴、熔岩和冰环三颗星球" draggable="false">
+      <div class="shade"></div>
+      <canvas id="lens" aria-label="移动信号镜对准星球，或按数字键 1、2、3 接收信号" tabindex="0"></canvas>
+      <div id="receiver"><span>信号镜</span><i></i><i></i><i></i><output>0 / 3</output></div>
+    </section>
+    <section class="world" id="harbor" aria-label="极乐迪斯科" hidden inert>
+      <div id="quay">
+        <img class="back" src="assets/city.webp" alt="雨里的码头，公用电话亭、被风吹翻的黄伞和亮着灯的售票窗" draggable="false">
+        <button aria-label="调查电话亭" type="button"></button>
+        <button aria-label="调查黄伞" type="button"></button>
+        <button aria-label="调查售票窗" type="button"></button>
+      </div>
+      <canvas id="rain" aria-hidden="true"></canvas>
+      <div class="shade"></div>
+      <aside id="casebook" aria-label="末班渡轮">
+        <div class="casehead"><span>西堤　／　21:40</span><output>线索　0 / 3</output></div>
+        <h2>末班渡轮</h2>
+        <div id="voices" role="group" aria-label="切换内心独白">
+          <button type="button"><img src="assets/thought.webp" alt="">逻辑</button>
+          <button type="button"><img src="assets/heart.webp" alt="">共情</button>
+          <button type="button"><img src="assets/instinct.webp" alt="">警觉</button>
+        </div>
+        <div id="statement" aria-live="polite"><b></b><p></p></div>
+        <div id="verdict" hidden>
+          <button type="button">追上渡轮</button><button type="button">等电话响</button>
+        </div>
+        <button type="button" id="reopen" hidden><img src="assets/ticket.webp" alt="">重新调查</button>
+      </aside>
+    </section>
+    <div id="hint" hidden aria-live="polite"><svg class="icon"><use href="#rewind"/></svg><span>拖动表针，回溯甲板上的一夜</span></div>
+    <section id="reel" aria-label="回响集序幕">
+      <div id="cuts" aria-hidden="true"></div>
+      <div id="grain" aria-hidden="true"></div>
+      <div class="wordmark">
+        <h1 class="sr">回响集 · Echoes</h1>
+        <svg id="letters" viewBox="0 0 980 220" aria-hidden="true">
+          <defs>
+            <filter id="ink-edge" x="-6%" y="-6%" width="112%" height="112%" color-interpolation-filters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency=".15 .32" numOctaves="3" seed="7" result="flecks"/>
+              <feDisplacementMap in="SourceGraphic" in2="flecks" scale="5.3" xChannelSelector="R" yChannelSelector="G"/>
+            </filter>
+            <clipPath id="round"><ellipse cx="581" cy="109" rx="92" ry="101" transform="rotate(8 581 109)"/></clipPath>
+            <pattern id="lines" width="9" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-7)">
+              <path d="M-1 2L10 1" stroke="#161113" stroke-opacity=".52" stroke-width="1.5"/>
+            </pattern>
+          </defs>
+          <g id="glyphs" filter="url(#ink-edge)">
+            <g transform="rotate(-3 78 108)">
+              <path fill="var(--paper)" d="M12 14L59 11 54 206 8 203Z"/>
+              <path fill="var(--orange)" d="M51 13L147 9 142 50 50 56Z"/>
+              <path fill="var(--blue)" d="M55 87L126 85Q139 102 124 125L56 128Z"/>
+              <path fill="var(--paper)" d="M44 166L143 162 145 206 49 207Z"/>
+              <path fill="url(#lines)" d="M10 143L54 146 52 202H9Z"/>
+            </g>
+            <g transform="rotate(4 235 110)">
+              <path fill="var(--blue)" d="M302 36Q278 4 243 7C129 10 122 209 236 212Q277 214 308 173L268 145C233 192 207 149 206 111Q204 51 242 51Q262 52 270 71Z"/>
+              <path fill="var(--paper)" d="M235 7Q280 1 303 36L270 71Q256 49 234 52Z"/>
+              <path fill="var(--orange)" d="M266 143Q254 163 232 164L234 212Q279 215 308 174Z"/>
+              <circle cx="252" cy="110" r="15" fill="var(--paper)"/>
+            </g>
+            <g>
+              <path fill="var(--orange)" d="M320 18L368 10 377 206 329 211Z"/>
+              <path fill="var(--paper)" d="M422 13L469 14 462 207 418 205Z"/>
+              <path fill="var(--paper)" d="M358 91L435 82 433 126 357 132Z"/>
+              <path fill="url(#lines)" d="M425 14L469 14 466 77 420 80Z"/>
+              <path fill="var(--blue)" d="M320 18L368 10 371 64 323 70Z"/>
+            </g>
+            <g clip-path="url(#round)">
+              <path fill="var(--orange)" fill-rule="evenodd" d="M480 0H684V220H480Z M544 110C544 190 618 186 618 108C618 29 544 35 544 110Z"/>
+              <path fill="var(--paper)" d="M486 107Q517 78 546 108L552 170 517 197 481 165Z"/>
+              <path fill="var(--blue)" d="M596 166L633 143 682 166V213H596Z"/>
+              <path fill="url(#lines)" d="M622 0H685V94L615 58Z"/>
+            </g>
+            <g transform="rotate(3 750 110)">
+              <path fill="var(--blue)" d="M695 12H821L820 53 742 56 748 204 693 207Z"/>
+              <path fill="var(--orange)" d="M742 89L803 86 807 123 746 128Z"/>
+              <path fill="var(--paper)" d="M696 166L820 159 825 206 696 207Z"/>
+              <path fill="url(#lines)" d="M695 166L819 159 820 175 696 185Z"/>
+            </g>
+            <g transform="rotate(-6 905 110)">
+              <path fill="var(--paper)" d="M975 36C918-25 817 13 837 79C851 121 921 127 918 151C918 177 879 168 858 143L825 177C883 249 989 202 965 133C952 95 888 82 885 63C881 42 918 40 941 66Z"/>
+              <path fill="var(--orange)" d="M835 69C830 9 921-21 975 36L941 66C916 40 883 44 885 65Z"/>
+              <path fill="var(--blue)" d="M919 146Q926 162 905 166L929 206Q982 185 964 129Z"/>
+            </g>
+          </g>
+        </svg>
+        <p class="tagline">An interactive journey through five worlds of sound.</p>
+      </div>
+    </section>
+    <div id="intertitle" hidden><div><b></b><i></i></div><span></span></div>
+    <div id="lesson" hidden>
+      <p><span><em></em></span></p>
+      <svg id="gesture" viewBox="0 0 222 198" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4" aria-hidden="true">
+        <defs>
+          <!-- The tip of the index finger is (0, 0) in each gesture. -->
+          <g id="finger">
+            <path fill="#111" fill-opacity=".82" d="M-5 37V5a5 5 0 0 1 10 0v19c0-7 10-7 10 0v2c0-6 10-6 10 1v3c0-5 10-5 10 2v15q0 9-7 16H1l-13-17q-6-10 1-11 3-1 6 2Z"/>
+            <path d="M-5 36v8m10-21v6m10-5v6m10-4v6"/>
+          </g>
+        </defs>
+        <g class="dialDemo">
+          <circle cx="111" cy="82" r="49"/><path d="M104 33v-7h14v7m-15-8h16M111 40v6m0 72v6M69 82h6m72 0h6m-11-32 6-2-1 7z"/>
+          <g class="dialNeedle"><path d="M111 93V45"/><circle cx="111" cy="82" r="4" fill="currentColor"/></g>
+          <g class="dialHand"><use href="#finger" x="111" y="47"/></g>
+        </g>
+        <g class="doorDemo">
+          <path d="M51 135h120V29H51zM79 29v106M51 56h60M51 84h60M51 111h60M118 29v106"/>
+          <g class="demoPanel"><path fill="#111" fill-opacity=".88" d="M111 29h60v106h-60z"/><path d="M141 29v106m-30-79h60m-60 28h60m-60 27h60"/><rect x="158" y="71" width="7" height="23" rx="3.5"/><use href="#finger" x="161" y="80"/></g>
+        </g>
+        <g class="waterDemo">
+          <ellipse class="waveA" cx="77" cy="79" rx="54" ry="20"/>
+          <ellipse class="waveB" cx="145" cy="79" rx="54" ry="20"/>
+          <g class="waterHand"><use href="#finger" x="77" y="79"/></g>
+        </g>
+        <g class="skyDemo">
+          <circle cx="138" cy="71" r="17"/><path d="M121 69c-26 19 53-1 35-6M76 38v12m-6-6h12m-25 52h9m-4-5v10m118 5v9m-5-5h10"/>
+          <g class="scope"><circle cx="138" cy="71" r="32"/><path d="M138 32v12m0 54v12M99 71h12m54 0h12"/><use href="#finger" x="138" y="94"/></g>
+        </g>
+        <g class="portDemo">
+          <circle cx="65" cy="70" r="7"/><circle cx="111" cy="70" r="7"/><circle cx="157" cy="70" r="7"/>
+          <g class="portHand"><circle class="pressMark" cx="65" cy="70" r="18"/><use href="#finger" x="65" y="70"/></g>
+        </g>
+      </svg>
+    </div>
+    <div id="discover" aria-hidden="true"><img alt=""><span></span></div>
+  </main>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 68 69" aria-hidden="true">
+        <g id="radio" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" transform="rotate(-4 34 36)">
+          <path d="M30 24 26 4m11 20L50 5"/>
+          <g id="head"><path d="M16 29q1-7 19-6t17 8l-1 7q-1 5-18 4t-17-5Z M12 36l-1-7 5 1m36-1 5 1-1 7-4-1M30 42v4m8-4v4M14 52q1-6 20-6t20 7v8q0 5-20 5T14 61Z"/>
+          <path d="M20 53q0-3 14-3t14 3v6q0 2-14 2t-14-2ZM25 52l1 8m5-9v9m6-9v9m5-9 1 8M20 56h28M23 34c-1-6 6-7 6-1s-6 6-6 1M39 33c1-5 7-4 7 1s-8 5-7-1"/>
+          </g>
+          <circle cx="26" cy="4" r="1.7" fill="currentColor"/><circle cx="50" cy="5" r="1.7" fill="currentColor"/>
+        </g>
+      </svg>
+      <span>回响集</span><small>presents</small>
+    </div>
+    <svg class="monogram" viewBox="0 0 980 220" aria-label="Echoes"><use href="#glyphs"/></svg>
+  </header>
+  <template id="assistant">
+    <svg class="robot" viewBox="7 0 54 69" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <g class="earL"><path d="M30 24 26 4"/><circle cx="26" cy="4" r="1.7" fill="currentColor"/></g>
+      <g class="earR"><path d="M37 24 50 5"/><circle cx="50" cy="5" r="1.7" fill="currentColor"/></g>
+      <use href="#head"/>
+    </svg>
+  </template>
+  <footer>
+    <button id="cover" type="button" aria-label="查看当前曲目">
+      <span class="sleeve">
+        <img src="assets/cover_obradinn.webp" alt="奥伯拉丁的回归">
+        <img src="assets/cover_tatamigalaxy.webp" alt="四叠半神话大系" hidden>
+        <img src="assets/cover_songofsea.webp" alt="海洋之歌" hidden>
+        <img src="assets/cover_Intro.webp" alt="星际拓荒" hidden>
+        <img src="assets/cover_discoelysium.webp" alt="极乐迪斯科" hidden>
+      </span>
+      <span class="byline"><span></span><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="14"/><path d="M15 7v15m-5-5 5 5 5-5"/></svg></span>
+    </button>
+    <button type="button" id="hold" aria-label="长按空格，看到松开提示后放手进入第一幕">
+      <span id="verb">长按</span>
+      <span id="key"><svg viewBox="0 0 140 48" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="chargeInk" gradientUnits="userSpaceOnUse" x1="-75" x2="0">
+            <stop stop-color="#3347bb"/><stop offset=".65" stop-color="#e86236"/><stop offset="1" stop-color="#ff9d33"/>
+          </linearGradient>
+        </defs>
+        <path id="progress" d="M3 24a21 21 0 0 1 21-21h92a21 21 0 0 1 21 21M3 24a21 21 0 0 0 21 21h92a21 21 0 0 0 21-21" stroke="url(#chargeInk)" stroke-width="4" fill="none" pathLength="200" stroke-dasharray="0 100"/>
+      </svg><span class="keyText">spacebar</span></span>
+      <span id="what">开启回响集</span>
+    </button>
+    <button id="help" type="button" aria-label="重看本幕提示"><span>需要帮助？</span></button>
+    <div class="credits">© Echoes<span>–</span><button type="button" id="about">关于</button></div>
+    <div class="utility"><span>#Echoes</span>
+      <button type="button" id="sound" aria-pressed="false"><span id="soundLabel">开启声音</span><svg viewBox="0 0 22 20" aria-hidden="true"><path d="M2 8h4l5-5v14l-5-5H2z" fill="currentColor"/><path class="on" d="M14 6q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="M14 7l6 6m0-6-6 6"/></svg></button>
+      <button type="button" id="full" title="全屏 (F)" aria-label="全屏"><svg class="icon"><use href="#expand"/></svg></button>
+    </div>
+  </footer>
+  <dialog aria-labelledby="helptitle">
+    <button id="closeHelp" type="button" aria-label="关闭"><svg class="icon"><use href="#close"/></svg></button>
+    <article id="record" hidden><img class="albumArt" alt=""><img class="backdrop" alt=""><div><h2></h2><p></p><span></span></div></article>
+    <div id="guide">
+    <h2 id="helptitle">回响集</h2>
+    <p>长按空格键或画面下方的 spacebar。橙色线条合拢、文字变为「松开」后放手，即可切换。提前松手会留在黑白剪辑里，重新按住即可继续。按 Esc 回到刚才的场景。</p>
+    <dl>
+      <dt><button type="button" data-index="0">01　奥伯拉丁的回归</button></dt><dd>转动怀表，或按方向键拨动表针。在三个三角刻度附近，重看那一夜的画面。</dd>
+      <dt><button type="button" data-index="1">02　四叠半神话大系</button></dt><dd>点开或拖动一扇门，也可以按 1、2、3。回到房间后，看看上一次选择留下了什么。</dd>
+      <dt><button type="button" data-index="2">03　海洋之歌</button></dt><dd>在水面划动或点按两处，让波纹相交。也可以在海面按两次回车键，唤起回声。</dd>
+      <dt><button type="button" data-index="3">04　星际拓荒</button></dt><dd>移动信号镜，在星球上稍作停留。也可以点按星球，或按 1、2、3 收听三段信号。</dd>
+      <dt><button type="button" data-index="4">05　极乐迪斯科</button></dt><dd>点选码头上的三处线索，或按 1、2、3。点头像或按左右键切换内心独白。集齐线索后，决定去向。</dd>
+    </dl>
+    <p class="small">按 M 开关声音，按 F 切换全屏，按 Esc 关闭。点左下角的唱片可查看曲目信息。</p>
+    </div>
+  </dialog>
+  <div id="live" class="sr" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "echoes",
+  "private": true,
+  "scripts": {
+    "dev": "npx wrangler pages dev public --port 8792",
+    "test": "node tests/test-motion.cjs && node tests/test-music.cjs && node tests/test.cjs",
+    "deploy": "npx wrangler pages deploy public --project-name zima-echoes --branch main"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}

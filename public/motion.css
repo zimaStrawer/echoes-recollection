@@ -1,0 +1,892 @@
+/* The measured timings are relative to the moment each control is shown.
+   Nothing in this sheet gates the audio clock or the Space key. */
+:root {
+  --snap: cubic-bezier(0.77, 0, 0.175, 1);
+  --out: cubic-bezier(0.19, 1, 0.22, 1);
+  --wipe: cubic-bezier(1, 0, 0, 1);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lift {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes trace {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.waiting .tagline {
+  animation: appear 2s linear backwards;
+}
+.credits,
+.utility {
+  animation: appear 0.25s ease-in-out backwards;
+}
+.credits button,
+.utility button {
+  transition: color 0.1s linear;
+}
+body:not(.waiting) :is(.monogram, .brand) {
+  animation: appear 0.2s ease-out backwards;
+}
+
+/* The bearing face is a real circle at first. Its centre and the complete
+   button hit area stay fixed while it develops into a 140 x 48 key. */
+#key {
+  --depth: 8px;
+  --diameter: 48px;
+}
+#key::after,
+#key::before {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 99px;
+  border: 2px solid;
+  inset: 0;
+}
+#key::after {
+  margin: auto;
+}
+#key::before {
+  transform: translateY(var(--depth));
+  clip-path: inset(50% 0 0);
+  transition:
+    opacity 0.25s var(--snap),
+    transform 0.25s var(--snap);
+}
+#key svg {
+  overflow: visible;
+}
+#hold.pressed:not(.ready) #key {
+  transform: translateY(var(--depth));
+}
+#hold.pressed #key::before {
+  opacity: 0;
+  transform: none;
+}
+#hold.ready #key {
+  color: #ff762b;
+  animation: signal 0.32s linear infinite;
+}
+#hold.ready #progress {
+  opacity: 0;
+}
+#what {
+  min-width: 5.1em;
+  text-align: left;
+}
+#verb {
+  text-align: right;
+}
+#hold.unfold #key::after {
+  animation:
+    growKey 0.667s calc(var(--prelude, 0s) + 0.333s) var(--snap) backwards,
+    spreadKey 0.933s calc(var(--prelude, 0s) + 0.733s) cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+}
+#hold.unfold .keyText {
+  animation:
+    appear 0.333s calc(var(--prelude, 0s) + 1.2s) ease-out backwards,
+    lift 0.667s calc(var(--prelude, 0s) + 1.2s) var(--out) backwards;
+}
+#hold.unfold #key::before {
+  animation: rim 0.533s calc(var(--prelude, 0s) + 1.467s) cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+}
+#hold:is(.unfold, .ready) :is(#verb, #what) {
+  animation:
+    appear 0.35s var(--when) ease-out backwards,
+    lift 0.65s var(--when) var(--out) backwards;
+}
+.unfold #verb {
+  --when: calc(var(--prelude, 0s) + 1.5s);
+}
+.unfold #what {
+  --when: calc(var(--prelude, 0s) + 1.7s);
+}
+.ready #verb {
+  --when: 0s;
+}
+.ready #what {
+  --when: 0.3s;
+}
+@keyframes growKey {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes spreadKey {
+  from {
+    width: var(--diameter);
+  }
+  to {
+    width: 100%;
+  }
+}
+@keyframes rim {
+  from {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(var(--depth));
+  }
+}
+@keyframes signal {
+  0%,
+  35% {
+    opacity: 0.26;
+  }
+  25%,
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* The reference drops the colour behind the instructions, then restores
+   it over three seconds beginning 7.8s after release. */
+.world:not(#voyage) {
+  transition: filter 0.4s var(--out);
+}
+:is(.intro, .teaching:not(.revealing)) .world:not(#voyage) {
+  filter: grayscale(1);
+  transition: none;
+}
+.teaching.revealing .world:not(#voyage) {
+  transition: filter 3s cubic-bezier(0.86, 0, 0.14, 1);
+}
+.review:has(#lesson:not(.fading)) .world:not(#voyage) {
+  filter: grayscale(1);
+  transition-duration: 0.5s;
+}
+@media (min-width: 1441px) and (min-height: 620px) {
+  #intertitle,
+  #discover span {
+    font-size: 100px;
+    line-height: 1;
+  }
+  #lesson,
+  #cover,
+  #help,
+  #hold {
+    font-size: 20px;
+  }
+  #key {
+    font-size: 17px;
+  }
+  .credits,
+  .utility {
+    font-size: 13px;
+  }
+}
+@media (min-width: 1024px) and (max-width: 1440px) and (min-height: 620px) {
+  #intertitle,
+  #discover span {
+    font-size: 50px;
+    line-height: 1.04;
+  }
+  #lesson,
+  #cover,
+  #help {
+    font-size: 17px;
+  }
+}
+
+/* Three cuts. Reserve the second line before revealing the quoted title. */
+#intertitle > div {
+  animation: cutOut 2.2s step-end forwards;
+}
+#intertitle i {
+  animation: cutIn 1s step-end backwards;
+}
+#intertitle span {
+  animation: cutIn 2.2s step-end backwards;
+}
+@keyframes cutOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cutIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The demonstration is one loop per second, or three taps in 1.5 seconds. The label stays centred as
+   the underline extends. A replay has no timer until the pointer leaves. */
+.teaching #lesson {
+  animation: dismiss 0.6s ease-in-out 5.1s forwards;
+}
+@keyframes dismiss {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.review #lesson {
+  transition: opacity 0.6s ease-in-out;
+}
+.review #lesson.fading {
+  opacity: 0;
+}
+.review #hint.visible {
+  visibility: hidden;
+}
+#lesson p {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  gap: 8px;
+  max-width: 92vw;
+  min-height: min(60px, 10vh);
+}
+#lesson em {
+  display: inline-block;
+  position: relative;
+  font-style: normal;
+}
+#lesson em::after,
+.byline span::before,
+.byline span::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  transform-origin: left;
+}
+#lesson em::after {
+  animation: trace 0.7s var(--snap) backwards;
+}
+#gesture {
+  width: min(222px, 28vh, 54vw);
+  overflow: visible;
+  animation: appear 0.3s ease-out backwards;
+  filter: drop-shadow(0 2px 3px #000b);
+}
+:where(#gesture) > g {
+  display: none;
+}
+[data-scene="0"] .dialDemo,
+[data-scene="1"] .doorDemo,
+[data-scene="2"] .waterDemo,
+[data-scene="3"] .skyDemo,
+[data-scene="4"] .portDemo {
+  display: inline;
+}
+#gesture .dialNeedle,
+#gesture .dialHand {
+  transform-origin: 111px 82px;
+  animation: turnDial 1s ease-in-out infinite;
+}
+.dialHand use {
+  transform-origin: 111px 47px;
+  animation: keepUpright 1s ease-in-out infinite;
+}
+@keyframes turnDial {
+  0%,
+  100% {
+    transform: rotate(-65deg);
+  }
+  54%,
+  68% {
+    transform: rotate(45deg);
+  }
+}
+@keyframes keepUpright {
+  0%,
+  100% {
+    transform: rotate(65deg);
+  }
+  54%,
+  68% {
+    transform: rotate(-45deg);
+  }
+}
+.demoPanel {
+  animation: pushDoor 1s ease-in-out infinite;
+}
+@keyframes pushDoor {
+  0%,
+  10%,
+  100% {
+    transform: translateX(0);
+  }
+  54%,
+  72% {
+    transform: translateX(-59px);
+  }
+}
+.waveA,
+.waveB {
+  animation: ripple 1s ease-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.waveB {
+  animation-delay: -0.5s;
+}
+@keyframes ripple {
+  0% {
+    transform: scale(0.08);
+  }
+  68% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1);
+  }
+}
+.waterHand {
+  animation: skim 1s ease-in-out infinite;
+}
+@keyframes skim {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  25%,
+  75% {
+    transform: translate(34px, -13px);
+  }
+  50% {
+    transform: translate(68px, 0);
+  }
+}
+.scope {
+  animation: aim 1s ease-in-out infinite;
+}
+@keyframes aim {
+  0%,
+  100% {
+    transform: translate(-61px, 30px);
+  }
+  40%,
+  74% {
+    transform: translate(0, 0);
+  }
+}
+.portHand {
+  animation: investigate 1.5s ease-in-out infinite;
+}
+@keyframes investigate {
+  0%,
+  14%,
+  100% {
+    transform: translateX(0);
+  }
+  33.33%,
+  47% {
+    transform: translateX(46px);
+  }
+  66.66%,
+  81% {
+    transform: translateX(92px);
+  }
+}
+.pressMark {
+  transform-origin: 65px 70px;
+  animation: tap 0.5s ease-out infinite;
+}
+@keyframes tap {
+  0% {
+    transform: scale(0.4);
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+.robot {
+  width: clamp(28px, 5.4vh, 40px);
+  flex-shrink: 0;
+  overflow: visible;
+  filter: drop-shadow(0 1px 2px #000b);
+}
+.earL {
+  transform-origin: 30px 24px;
+  animation: tuneLeft 1s ease-in-out infinite;
+}
+.earR {
+  transform-origin: 37px 24px;
+  animation: tuneRight 1s ease-in-out infinite;
+}
+@keyframes tuneLeft {
+  0%,
+  100% {
+    transform: rotate(-19deg);
+  }
+  30% {
+    transform: rotate(15deg);
+  }
+  64% {
+    transform: rotate(-6deg);
+  }
+  80% {
+    transform: rotate(9deg);
+  }
+}
+@keyframes tuneRight {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  22% {
+    transform: rotate(-30deg);
+  }
+  53% {
+    transform: rotate(5deg);
+  }
+  74% {
+    transform: rotate(-15deg);
+  }
+}
+
+/* The cover, title and help control are shown together. The second
+   underline runs off to the right on hover, uncovering the grey one. */
+#help {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#help .robot {
+  animation: settle 1s var(--out) backwards;
+}
+#help span {
+  animation: settle 1s 0.2s var(--out) backwards;
+}
+.sleeve {
+  animation: slideIn 1s var(--out) backwards;
+}
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.byline {
+  animation: appear 0.25s var(--wipe) backwards;
+}
+.byline span::before,
+.byline span::after {
+  animation: trace 1s var(--wipe) backwards;
+}
+.byline span::before {
+  opacity: 0.4;
+}
+.byline span::after {
+  transition: clip-path 0.7s var(--snap);
+  clip-path: inset(0);
+}
+#cover:is(:hover, :focus-visible) .byline span::after {
+  clip-path: inset(0 0 0 100%);
+}
+.byline svg {
+  width: 38px;
+  height: 38px;
+  stroke-width: 1.2;
+}
+.byline svg :is(circle, path) {
+  transform-origin: 15px 15px;
+}
+.byline circle {
+  animation: growRing 0.8s 0.78s var(--snap) backwards;
+}
+.byline path {
+  animation: lowerArrow 1s 0.98s var(--snap) backwards;
+}
+@keyframes growRing {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes lowerArrow {
+  from {
+    opacity: 0;
+    transform: translateY(-45px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.byline svg {
+  transition:
+    color 0.4s,
+    transform 0.5s var(--snap);
+}
+#cover:is(:hover, :focus-visible) .byline svg {
+  color: #ef762f;
+  transform: translateY(4px);
+}
+
+/* Hover preview and the upward reveal of the full record. */
+#discover {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  visibility: hidden;
+  background: #111;
+  transition:
+    opacity 0.5s var(--wipe),
+    visibility 0s 0.5s;
+}
+#discover img,
+#record .backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(1) brightness(0.48);
+}
+#discover span {
+  position: relative;
+  color: white;
+  text-align: center;
+  white-space: pre-line;
+  font-size: clamp(25px, 4vw, 65px);
+  font-weight: 600;
+  line-height: 1.05;
+}
+@media (hover: hover) {
+  body:not(.switching, .intro, .teaching, .review):has(#cover:hover) #discover {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+}
+body:not(.switching, .intro, .teaching, .review):has(#cover:focus-visible) #discover {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+#record .backdrop {
+  position: fixed;
+  z-index: -1;
+  filter: grayscale(1) brightness(0.32);
+}
+#record .albumArt {
+  animation: bringCover 1.5s 1.15s var(--out) backwards;
+}
+#record div > * {
+  display: block;
+  animation: bringText 1.3s 1.35s var(--out) backwards;
+}
+#record p {
+  animation-delay: 1.45s;
+}
+#record span {
+  animation-delay: 1.55s;
+}
+#closeHelp {
+  z-index: 1;
+}
+#closeHelp svg {
+  transition: transform 0.45s var(--out);
+}
+#closeHelp:hover svg {
+  transform: rotate(90deg);
+}
+dialog[open]:has(#record:not([hidden])) {
+  animation: unveil 1.3s cubic-bezier(0.87, 0, 0.13, 1) backwards;
+}
+dialog[open]:has(#record:not([hidden]))::backdrop {
+  background: transparent;
+}
+dialog[open]:has(#guide:not([hidden])) {
+  animation: appear 0.35s ease-out backwards;
+}
+dialog[open] #guide > * {
+  animation: bringText 0.8s var(--out) backwards;
+}
+#guide > p {
+  animation-delay: 0.07s;
+}
+#guide > dl {
+  animation-delay: 0.14s;
+}
+#guide > p.small {
+  animation-delay: 0.21s;
+}
+@keyframes unveil {
+  from {
+    clip-path: inset(100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes bringCover {
+  from {
+    opacity: 0;
+    transform: translateY(80px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes bringText {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 940px) {
+  #key {
+    --diameter: 40px;
+    --depth: 6px;
+  }
+  .byline svg {
+    width: 23px;
+    height: 23px;
+  }
+  .robot {
+    width: 30px;
+  }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-aspect-ratio: 3/4) {
+  #help {
+    gap: 4px;
+  }
+  #help .robot {
+    width: 22px;
+  }
+  #cover .byline svg {
+    width: 18px;
+    height: 18px;
+  }
+  #lesson p {
+    max-width: 86vw;
+    text-wrap: balance;
+  }
+  #lesson .robot {
+    display: none;
+  }
+  #gesture {
+    width: min(42vw, 24vh);
+  }
+}
+@media (orientation: landscape) and (max-height: 590px) {
+  #key {
+    --diameter: 32px;
+    --depth: 4px;
+  }
+  #help .robot {
+    width: 23px;
+  }
+  #gesture {
+    width: 30vh;
+  }
+  #lesson .robot {
+    width: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #intertitle > div,
+  #intertitle i,
+  #lesson,
+  #gesture *,
+  .robot *,
+  #hold *,
+  #hold *::before,
+  #hold *::after,
+  #cover *,
+  #cover *::after,
+  #cover *::before,
+  #help *,
+  dialog,
+  dialog * {
+    animation: none !important;
+  }
+}
+/* Cut-paper pieces change registration in the opening ident. The narrow
+   edge movement continues on the white title, never on the small corner mark. */
+@media (prefers-reduced-motion: no-preference) {
+  .waiting #cuts {
+    animation: appear 0.55s 1.34s ease-out backwards;
+  }
+  .waiting .brand {
+    animation: appear 0.55s ease-out backwards;
+  }
+  .waiting :is(.credits, .utility, .tagline) {
+    animation-delay: 1.34s;
+  }
+  .waiting #letters {
+    animation: appear 0.55s ease-out backwards;
+  }
+  .waiting #glyphs > g:not([clip-path]) > *,
+  .waiting #glyphs > g[clip-path] {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: compose 1.24s steps(7, end) backwards;
+  }
+  #glyphs > g:nth-child(odd) {
+    --sense: 1;
+  }
+  #glyphs > g:nth-child(even) {
+    --sense: -1;
+  }
+  #glyphs > g > :nth-child(1) {
+    --x: -57px;
+    --y: 28px;
+    --spin: -66deg;
+  }
+  #glyphs > g > :nth-child(2) {
+    --x: 87px;
+    --y: 43px;
+    --spin: 87deg;
+  }
+  #glyphs > g > :nth-child(3) {
+    --x: 73px;
+    --y: -48px;
+    --spin: -36deg;
+  }
+  #glyphs > g > :nth-child(4) {
+    --x: -72px;
+    --y: -58px;
+    --spin: 28deg;
+  }
+  #glyphs > g > :nth-child(5) {
+    --x: 57px;
+    --y: 51px;
+    --spin: 115deg;
+  }
+  #glyphs > g[clip-path] {
+    --x: -95px;
+    --y: -53px;
+    --spin: 84deg;
+  }
+  @keyframes compose {
+    0% {
+      transform: translate(calc(var(--x) * var(--sense)), var(--y)) rotate(var(--spin)) scale(0.54, 0.43);
+    }
+    28% {
+      transform: translate(calc(var(--x) * -0.62), calc(var(--y) * var(--sense)))
+        rotate(calc(var(--spin) * -1.2)) scale(0.62, 0.42);
+    }
+    58% {
+      transform: translate(calc(var(--x) * 0.34), calc(var(--y) * -0.63))
+        rotate(calc(var(--spin) * 0.76)) scale(0.78, 0.55);
+    }
+    82% {
+      transform: translate(0, 0) rotate(calc(var(--spin) * -0.065)) scale(1.02, 0.99);
+    }
+    100% {
+      transform: none;
+    }
+  }
+  .switching .wordmark #glyphs > g {
+    animation: register 0.46s steps(1, end) infinite;
+  }
+  .switching .wordmark #glyphs > g:nth-child(even) {
+    animation-delay: -0.18s;
+  }
+  .switching .wordmark #glyphs > g:nth-child(3n) {
+    animation-delay: -0.31s;
+  }
+  .waiting .wordmark #glyphs > g[clip-path] {
+    animation:
+      compose 1.24s steps(7, end) backwards,
+      register 0.46s steps(1, end) 1.24s infinite;
+  }
+  @keyframes register {
+    0%,
+    100% {
+      translate: 0 0;
+    }
+    18% {
+      translate: 0.9px 1.25px;
+    }
+    38% {
+      translate: -0.6px -0.7px;
+    }
+    61% {
+      translate: 0.2px -1px;
+    }
+    82% {
+      translate: -1px 0.65px;
+    }
+  }
+  .waiting #hold {
+    --prelude: 1.34s;
+  }
+}
+body:has(dialog[open] #record:not([hidden])) #discover {
+  visibility: visible;
+  opacity: 1;
+  transition: none;
+}
+body:has(dialog[open] #record:not([hidden])) #discover span {
+  animation: dismiss 0.35s ease-out forwards;
+}
+@media (max-width: 550px) and (orientation: landscape) {
+  #help .robot {
+    display: none;
+  }
+  #cover .byline {
+    font-size: 10px;
+  }
+}
