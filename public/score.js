@@ -70,24 +70,27 @@ class Score {
     // WebKit can report playback while its MediaElementSource outputs silence.
     // Decode just the selected theme there, using the same graph as the cue.
     this.bufferThemes = navigator.vendor?.startsWith("Apple") || !context.createMediaElementSource;
+    this.canSeek = false;
     this.loop = this.getLoop();
   }
   getLoop() {
     return loadLoop(this.c, interlude.url, (headers) => {
-      // On a chunked preview server, the seek past the silent lead-in
-      // can be ignored. Use a decoded buffer for accurate offsets.
-      if (!headers.has("content-length") && headers.get("accept-ranges") !== "bytes")
-        this.bufferThemes = true;
+      // Content-Length alone does not mean byte ranges are supported.
+      this.canSeek = headers.get("accept-ranges") === "bytes";
     }).catch(() => {
       this.loop = null;
       return null;
     });
   }
-  preload(index) {
-    if (this.cache?.index === index && !this.cache.media?.error) return this.cache;
-    this.discard(this.cache);
+  preload(index, resume = false) {
     const file = musicFiles[index];
-    if (this.bufferThemes) {
+    // A server may return 200 for a Range request and silently ignore seeks.
+    // Decode only when a precise start (silent lead-in or Esc) requires it.
+    const decode = this.bufferThemes || (!this.canSeek && (file.start > 0 || resume));
+    if (this.cache?.index === index && !this.cache.media?.error && (!decode || this.cache.buffer))
+      return this.cache;
+    this.discard(this.cache);
+    if (decode) {
       const buffer = loadLoop(this.c, file.url).catch(() => null);
       this.cache = { index, buffer };
       return this.cache;
@@ -148,7 +151,7 @@ class Score {
     this.pending = track;
     track.gain.gain.value = 0;
     try {
-      const asset = cue ? { buffer: (this.loop ??= this.getLoop()) } : this.preload(index);
+      const asset = cue ? { buffer: (this.loop ??= this.getLoop()) } : this.preload(index, resume);
       if (!cue) this.cache = null;
       track.start = cue ? 0 : file.start;
       track.offset = !cue && resume && this.resumeAt?.index === index ? this.resumeAt.time : track.start;
